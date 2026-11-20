@@ -10,7 +10,7 @@ from multiprocessing import Pool
 GPT2_PAT = re.compile(
     r"""'(?:[sdmt]|ll|ve|re)| ?\p{L}+| ?\p{N}+| ?[^\s\p{L}\p{N}]+|\s+(?!\S)|\s+""")
 
-def process_special_pattern(special_tokens):
+def process_special_pattern(special_tokens, capture=False):
     """构建切分对话结构和控制指令的特殊词元"""
     if not special_tokens:
         return None
@@ -20,7 +20,8 @@ def process_special_pattern(special_tokens):
     
     # e.g. <|endoftext|> │ <\\|endoftext\\|>
     escaped = [re.escape(t) for t in tok_arr]
-    return re.compile("|".join(escaped))
+    body = "|".join(escaped)
+    return re.compile("(" + body + ")" if capture else body)
 
 
 def find_chunk_boundaries(
